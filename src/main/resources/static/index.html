@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruit CRM - Candidate Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #eff6ff;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-900: #0f172a;
+            --radius: 8px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--gray-50);
+            color: var(--gray-900);
+            line-height: 1.5;
+            padding-bottom: 60px;
+        }
+
+        header {
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-badge {
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: var(--radius);
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-outline {
+            background-color: white;
+            border-color: var(--gray-300);
+            color: var(--gray-700);
+        }
+        .btn-outline:hover {
+            background-color: var(--gray-100);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        .btn-danger:hover {
+            background-color: #b91c1c;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 24px auto;
+            padding: 0 24px;
+        }
+
+        .filter-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            border: 1px solid var(--gray-200);
+        }
+
+        .filter-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--gray-700);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .form-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input, select, textarea {
+            padding: 8px 12px;
+            border: 1px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.15s;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .table-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid var(--gray-200);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--gray-100);
+            padding: 12px 16px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--gray-200);
+            font-size: 0.875rem;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: var(--gray-50);
+        }
+
+        .candidate-name {
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .candidate-email {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .badge-APPLIED { background: #e0e7ff; color: #3730a3; }
+        .badge-SCREENING { background: #fef3c7; color: #92400e; }
+        .badge-INTERVIEWING { background: #e0f2fe; color: #0369a1; }
+        .badge-OFFERED { background: #fce7f3; color: #9d174d; }
+        .badge-HIRED { background: #dcfce7; color: #166534; }
+        .badge-REJECTED { background: #fee2e2; color: #991b1b; }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            max-width: 260px;
+        }
+
+        .skill-pill {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .action-btn {
+            background: none;
+            border: 1px solid var(--gray-300);
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 500;
+            transition: all 0.15s;
+        }
+
+        .action-btn:hover {
+            background: var(--gray-100);
+        }
+
+        .action-btn.delete-btn:hover {
+            background: #fee2e2;
+            color: var(--danger);
+            border-color: #fca5a5;
+        }
+
+        /* Modal styling */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        .modal-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 0.75rem;
+            margin-top: 2px;
+            display: none;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--gray-900);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            font-size: 0.875rem;
+            z-index: 1000;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .empty-state {
+            padding: 48px 24px;
+            text-align: center;
+            color: var(--gray-600);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <span class="logo-badge">Recruit CRM</span>
+            <div>
+                <h1 style="font-size: 1.15rem; font-weight: 700;">Candidate Search & Management Portal</h1>
+                <p style="font-size: 0.75rem; color: var(--gray-600);">Real-time Search, Multi-Criteria Filtering, Persistence & Lifecycle Management</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a href="/swagger-ui.html" target="_blank" class="btn btn-outline">Swagger API Docs</a>
+            <a href="/h2-console" target="_blank" class="btn btn-outline">H2 Console</a>
+            <button class="btn btn-primary" onclick="openCreateModal()">+ Add Candidate</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Search & Filter Card -->
+        <div class="filter-card">
+            <div class="filter-title">Search & Multi-Criteria Filtering</div>
+            <div class="filter-grid">
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>Keyword Search</label>
+                    <input type="text" id="filterSearch" placeholder="Search by name, email, title, or skills..." oninput="debounceSearch()">
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="filterStatus" onchange="loadCandidates()">
+                        <option value="">All Statuses</option>
+                        <option value="APPLIED">Applied</option>
+                        <option value="SCREENING">Screening</option>
+                        <option value="INTERVIEWING">Interviewing</option>
+                        <option value="OFFERED">Offered</option>
+                        <option value="HIRED">Hired</option>
+                        <option value="REJECTED">Rejected</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Min Experience (Yrs)</label>
+                    <input type="number" id="filterMinExp" min="0" max="50" placeholder="e.g. 3" onchange="loadCandidates()">
+                </div>
+                <div class="form-group">
+                    <label>Max Experience (Yrs)</label>
+                    <input type="number" id="filterMaxExp" min="0" max="50" placeholder="e.g. 10" onchange="loadCandidates()">
+                </div>
+                <div class="form-group">
+                    <label>Skill</label>
+                    <input type="text" id="filterSkill" placeholder="e.g. Java, Docker" oninput="debounceSearch()">
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="filterLocation" placeholder="e.g. Bengaluru, San Francisco" oninput="debounceSearch()">
+                </div>
+                <div>
+                    <button class="btn btn-outline" style="width: 100%; height: 38px;" onclick="resetFilters()">Reset Filters</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Candidate Results Table -->
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Current Title</th>
+                        <th>Experience</th>
+                        <th>Status</th>
+                        <th>Skills</th>
+                        <th>Location</th>
+                        <th>Expected Salary</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="candidatesTableBody">
+                    <tr>
+                        <td colspan="8" class="empty-state">Loading candidate records...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Candidate Modal (Create / Edit) -->
+    <div class="modal-overlay" id="candidateModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle" style="font-size: 1.1rem; font-weight: 700;">Add New Candidate</h3>
+                <button onclick="closeModal()" style="border:none; background:none; font-size:1.25rem; cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="candidateId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>First Name *</label>
+                        <input type="text" id="firstName" required>
+                        <div class="error-message" id="err_firstName"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name *</label>
+                        <input type="text" id="lastName" required>
+                        <div class="error-message" id="err_lastName"></div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="email" required>
+                        <div class="error-message" id="err_email"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" id="phone" placeholder="+1-555-019-2834">
+                        <div class="error-message" id="err_phone"></div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Current Title</label>
+                        <input type="text" id="currentTitle" placeholder="e.g. Senior Java Engineer">
+                    </div>
+                    <div class="form-group">
+                        <label>Years of Experience *</label>
+                        <input type="number" id="yearsOfExperience" min="0" max="60" value="0" required>
+                        <div class="error-message" id="err_yearsOfExperience"></div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="status">
+                            <option value="APPLIED">Applied</option>
+                            <option value="SCREENING">Screening</option>
+                            <option value="INTERVIEWING">Interviewing</option>
+                            <option value="OFFERED">Offered</option>
+                            <option value="HIRED">Hired</option>
+                            <option value="REJECTED">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" id="location" placeholder="e.g. San Francisco, CA">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Skills (comma separated)</label>
+                        <input type="text" id="skills" placeholder="Java, Spring Boot, Docker, SQL">
+                    </div>
+                    <div class="form-group">
+                        <label>Expected Salary (USD)</label>
+                        <input type="number" id="expectedSalary" step="0.01" min="0" placeholder="e.g. 125000">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Notes / Recruiter Summary</label>
+                    <textarea id="notes" rows="3" placeholder="Candidate background, interview feedback, etc."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveCandidate()">Save Candidate</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Candidate View Details Modal -->
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 style="font-size: 1.1rem; font-weight: 700;">Candidate Details</h3>
+                <button onclick="closeViewModal()" style="border:none; background:none; font-size:1.25rem; cursor:pointer;">&times;</button>
+            </div>
+            <div class="modal-body" id="viewModalBody">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeViewModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let searchDebounceTimer = null;
+
+        function debounceSearch() {
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(loadCandidates, 300);
+        }
+
+        async function loadCandidates() {
+            const search = document.getElementById('filterSearch').value.trim();
+            const status = document.getElementById('filterStatus').value;
+            const minExp = document.getElementById('filterMinExp').value;
+            const maxExp = document.getElementById('filterMaxExp').value;
+            const skill = document.getElementById('filterSkill').value.trim();
+            const location = document.getElementById('filterLocation').value.trim();
+
+            const params = new URLSearchParams();
+            if (search) params.append('search', search);
+            if (status) params.append('status', status);
+            if (minExp) params.append('minExperience', minExp);
+            if (maxExp) params.append('maxExperience', maxExp);
+            if (skill) params.append('skill', skill);
+            if (location) params.append('location', location);
+            params.append('size', '100');
+
+            try {
+                const response = await fetch(`/api/candidates?${params.toString()}`);
+                if (!response.ok) throw new Error('Failed to fetch candidates');
+                const data = await response.json();
+                renderTable(data.content || []);
+            } catch (err) {
+                console.error(err);
+                showToast('Error loading candidate records: ' + err.message);
+            }
+        }
+
+        function renderTable(candidates) {
+            const tbody = document.getElementById('candidatesTableBody');
+            if (!candidates || candidates.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No candidates found matching the selected criteria.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = candidates.map(c => `
+                <tr>
+                    <td>
+                        <div class="candidate-name">${escapeHtml(c.fullName)}</div>
+                        <div class="candidate-email">${escapeHtml(c.email)}</div>
+                        ${c.phone ? `<div style="font-size:0.75rem; color:#64748b;">${escapeHtml(c.phone)}</div>` : ''}
+                    </td>
+                    <td>${escapeHtml(c.currentTitle || 'N/A')}</td>
+                    <td><strong>${c.yearsOfExperience}</strong> yrs</td>
+                    <td><span class="badge badge-${c.status}">${c.status}</span></td>
+                    <td>
+                        <div class="skills-list">
+                            ${(c.skills || []).map(s => `<span class="skill-pill">${escapeHtml(s)}</span>`).join('')}
+                        </div>
+                    </td>
+                    <td>${escapeHtml(c.location || 'N/A')}</td>
+                    <td>${c.expectedSalary ? '$' + Number(c.expectedSalary).toLocaleString() : 'N/A'}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="action-btn" onclick="viewCandidate(${c.id})">View</button>
+                            <button class="action-btn" onclick="openEditModal(${c.id})">Edit</button>
+                            <button class="action-btn delete-btn" onclick="deleteCandidate(${c.id})">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function resetFilters() {
+            document.getElementById('filterSearch').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterMinExp').value = '';
+            document.getElementById('filterMaxExp').value = '';
+            document.getElementById('filterSkill').value = '';
+            document.getElementById('filterLocation').value = '';
+            loadCandidates();
+        }
+
+        function openCreateModal() {
+            clearErrors();
+            document.getElementById('modalTitle').innerText = 'Add New Candidate';
+            document.getElementById('candidateId').value = '';
+            document.getElementById('firstName').value = '';
+            document.getElementById('lastName').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('currentTitle').value = '';
+            document.getElementById('yearsOfExperience').value = '0';
+            document.getElementById('status').value = 'APPLIED';
+            document.getElementById('location').value = '';
+            document.getElementById('skills').value = '';
+            document.getElementById('expectedSalary').value = '';
+            document.getElementById('notes').value = '';
+            document.getElementById('candidateModal').style.display = 'flex';
+        }
+
+        async function openEditModal(id) {
+            clearErrors();
+            try {
+                const res = await fetch(`/api/candidates/${id}`);
+                if (!res.ok) throw new Error('Candidate not found');
+                const c = await res.json();
+
+                document.getElementById('modalTitle').innerText = 'Edit Candidate: ' + c.fullName;
+                document.getElementById('candidateId').value = c.id;
+                document.getElementById('firstName').value = c.firstName || '';
+                document.getElementById('lastName').value = c.lastName || '';
+                document.getElementById('email').value = c.email || '';
+                document.getElementById('phone').value = c.phone || '';
+                document.getElementById('currentTitle').value = c.currentTitle || '';
+                document.getElementById('yearsOfExperience').value = c.yearsOfExperience || 0;
+                document.getElementById('status').value = c.status || 'APPLIED';
+                document.getElementById('location').value = c.location || '';
+                document.getElementById('skills').value = (c.skills || []).join(', ');
+                document.getElementById('expectedSalary').value = c.expectedSalary || '';
+                document.getElementById('notes').value = c.notes || '';
+
+                document.getElementById('candidateModal').style.display = 'flex';
+            } catch (err) {
+                showToast(err.message);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('candidateModal').style.display = 'none';
+        }
+
+        async function saveCandidate() {
+            clearErrors();
+            const id = document.getElementById('candidateId').value;
+            const rawSkills = document.getElementById('skills').value;
+            const skillsArray = rawSkills.split(',').map(s => s.trim()).filter(s => s.length > 0);
+
+            const payload = {
+                firstName: document.getElementById('firstName').value.trim(),
+                lastName: document.getElementById('lastName').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                phone: document.getElementById('phone').value.trim() || null,
+                currentTitle: document.getElementById('currentTitle').value.trim() || null,
+                yearsOfExperience: parseInt(document.getElementById('yearsOfExperience').value, 10),
+                status: document.getElementById('status').value,
+                location: document.getElementById('location').value.trim() || null,
+                skills: skillsArray,
+                expectedSalary: document.getElementById('expectedSalary').value ? parseFloat(document.getElementById('expectedSalary').value) : null,
+                notes: document.getElementById('notes').value.trim() || null
+            };
+
+            const url = id ? `/api/candidates/${id}` : '/api/candidates';
+            const method = id ? 'PUT' : 'POST';
+
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.status === 201 || res.status === 200) {
+                    closeModal();
+                    showToast(id ? 'Candidate successfully updated' : 'Candidate successfully created');
+                    loadCandidates();
+                } else {
+                    const errorData = await res.json();
+                    if (errorData.validationErrors) {
+                        for (const [field, msg] of Object.entries(errorData.validationErrors)) {
+                            const errDiv = document.getElementById('err_' + field);
+                            if (errDiv) {
+                                errDiv.innerText = msg;
+                                errDiv.style.display = 'block';
+                            }
+                        }
+                    } else {
+                        showToast(errorData.message || 'Error saving candidate');
+                    }
+                }
+            } catch (err) {
+                showToast('Network error: ' + err.message);
+            }
+        }
+
+        async function viewCandidate(id) {
+            try {
+                const res = await fetch(`/api/candidates/${id}`);
+                if (!res.ok) throw new Error('Candidate not found');
+                const c = await res.json();
+
+                const body = document.getElementById('viewModalBody');
+                body.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:start;">
+                        <div>
+                            <h2 style="font-size:1.4rem; font-weight:700;">${escapeHtml(c.fullName)}</h2>
+                            <p style="color:var(--gray-600); font-size:0.9rem;">${escapeHtml(c.currentTitle || 'N/A')}</p>
+                        </div>
+                        <span class="badge badge-${c.status}">${c.status}</span>
+                    </div>
+                    <hr style="border:none; border-top:1px solid var(--gray-200); margin: 8px 0;">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:0.875rem;">
+                        <div><strong>Email:</strong> ${escapeHtml(c.email)}</div>
+                        <div><strong>Phone:</strong> ${escapeHtml(c.phone || 'N/A')}</div>
+                        <div><strong>Experience:</strong> ${c.yearsOfExperience} years</div>
+                        <div><strong>Location:</strong> ${escapeHtml(c.location || 'N/A')}</div>
+                        <div><strong>Expected Salary:</strong> ${c.expectedSalary ? '$' + Number(c.expectedSalary).toLocaleString() : 'N/A'}</div>
+                        <div><strong>Created:</strong> ${new Date(c.createdAt).toLocaleString()}</div>
+                    </div>
+                    <div style="margin-top:12px;">
+                        <strong>Skills:</strong>
+                        <div class="skills-list" style="margin-top:6px; max-width:100%;">
+                            ${(c.skills || []).map(s => `<span class="skill-pill">${escapeHtml(s)}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div style="margin-top:12px;">
+                        <strong>Recruiter Notes:</strong>
+                        <p style="margin-top:4px; font-size:0.875rem; background:var(--gray-100); padding:10px; border-radius:6px; color:var(--gray-700);">
+                            ${escapeHtml(c.notes || 'No notes added.')}
+                        </p>
+                    </div>
+                `;
+                document.getElementById('viewModal').style.display = 'flex';
+            } catch (err) {
+                showToast(err.message);
+            }
+        }
+
+        function closeViewModal() {
+            document.getElementById('viewModal').style.display = 'none';
+        }
+
+        async function deleteCandidate(id) {
+            if (!confirm(`Are you sure you want to permanently delete candidate #${id}?`)) {
+                return;
+            }
+            try {
+                const res = await fetch(`/api/candidates/${id}`, { method: 'DELETE' });
+                if (res.status === 204) {
+                    showToast('Candidate successfully deleted');
+                    loadCandidates();
+                } else {
+                    const err = await res.json();
+                    showToast(err.message || 'Failed to delete candidate');
+                }
+            } catch (err) {
+                showToast('Error deleting candidate: ' + err.message);
+            }
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.innerText = '';
+                el.style.display = 'none';
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 4000);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Initial load
+        window.onload = loadCandidates;
+    </script>
+</body>
+</html>
